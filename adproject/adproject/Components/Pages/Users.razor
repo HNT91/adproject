@@ -1,0 +1,225 @@
+﻿@page "/users"
+@using System.Linq
+@rendermode InteractiveServer
+@inject adproject.Services.AdUserService UserService
+
+<h3>User Overview (Active Directory)</h3>
+
+@if (_users == null)   // If users list hasn't been loaded yet
+{
+    <p>Fetching users...</p>
+    // Display while loading
+}
+else if (_users.Count == 0)  // If list is loaded but empty
+{
+    <p>No users found.</p>
+    // Display message if no AD users detected
+}
+else  // If users exist, render the table
+{
+    var view = GetViewUsers().ToList();  // применяем поиск + сортировку
+
+    <div class="user-toolbar">
+        <input class="user-search"
+               placeholder="Search by username, display name or email..."
+               @bind="_searchTerm"
+               @bind:event="oninput" />  @* ВАЖНО: oninput для живого поиска *@
+    </div>
+
+    <table class="table user-table">
+        <thead>
+            <tr>
+                <th class='@GetHeaderClass("Username")'
+                    @onclick='() => SortBy("Username")'>
+                    Username
+                </th>
+
+                <th class='@GetHeaderClass("DisplayName")'
+                    @onclick='() => SortBy("DisplayName")'>
+                    Display Name
+                </th>
+
+                <th class='@GetHeaderClass("Role")'
+                    @onclick='() => SortBy("Role")'>
+                    Role
+                </th>
+
+                <th class='@GetHeaderClass("Status")'
+                    @onclick='() => SortBy("Status")'>
+                    Status
+                </th>
+
+                <th class='@GetHeaderClass("Email")'
+                    @onclick='() => SortBy("Email")'>
+                    Email
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in view)  // Loop all retrieved users after filter + sort
+            {
+                var status = GetUserStatus(u);       // e.g. Active account / No email set
+                var role = GetUserRole(u);           // e.g. Standard user / Student / Admin
+
+                <tr class="@GetRowClass(status)">
+                    <td>@u.SamAccountName</td>
+                    <td>@u.DisplayName</td>
+
+                    <td class="role-cell">@role</td>
+
+                    <td>
+                        <span class="status-pill status-@status.Code.ToLower()">
+                            <span class="status-dot"></span>
+                            @status.Label
+                        </span>
+                    </td>
+
+                    <td>@u.Email</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="user-summary">
+        Showing <strong>@view.Count</strong> users out of <strong>@_users.Count</strong>.
+    </div>
+}
+
+@code {
+    private List<adproject.Models.AdUser>? _users;  // Local storage of users list
+
+    // Sort + search state
+    private string _sortColumn = "Username";        // Which column is sorted
+    private bool _sortAscending = true;             // Sort direction
+    private string _searchTerm = string.Empty;      // Current search text
+
+    protected override void OnInitialized()   // Runs on page load
+    {
+        _users = UserService.GetAllUsers() ?? new List<adproject.Models.AdUser>();
+        // Calls service to retrieve users from AD
+        // If service returns null → creates empty list
+    }
+
+    // View model for status (Code – короткий код, Label – текст для UI)
+    private record UserStatus(string Code, string Label);
+
+    private IEnumerable<adproject.Models.AdUser> GetViewUsers()  // Apply search + sort
+    {
+        if (_users == null)
+            return Enumerable.Empty<adproject.Models.AdUser>();
+
+        IEnumerable<adproject.Models.AdUser> query = _users;
+
+        // --- Filtering (search) ---
+        if (!string.IsNullOrWhiteSpace(_searchTerm))
+        {
+            var term = _searchTerm.Trim().ToLowerInvariant();
+
+            query = query.Where(u =>
+                (u.SamAccountName ?? string.Empty).ToLowerInvariant().Contains(term) ||
+                (u.DisplayName ?? string.Empty).ToLowerInvariant().Contains(term) ||
+                (u.Email ?? string.Empty).ToLowerInvariant().Contains(term));
+        }
+
+        // --- Sorting ---
+        query = (_sortColumn, _sortAscending) switch
+        {
+            ("DisplayName", true) => query.OrderBy(u => u.DisplayName),
+            ("DisplayName", false) => query.OrderByDescending(u => u.DisplayName),
+
+            ("Role", true) => query.OrderBy(u => GetUserRole(u)),
+            ("Role", false) => query.OrderByDescending(u => GetUserRole(u)),
+
+            ("Status", true) => query.OrderBy(u => GetUserStatus(u).Code),
+            ("Status", false) => query.OrderByDescending(u => GetUserStatus(u).Code),
+
+            ("Email", true) => query.OrderBy(u => u.Email),
+            ("Email", false) => query.OrderByDescending(u => u.Email),
+
+            ("Username", false) => query.OrderByDescending(u => u.SamAccountName),
+
+            _ => query.OrderBy(u => u.SamAccountName)  // default Username asc
+        };
+
+        return query;
+    }
+
+    private void SortBy(string column)  // Toggle sort column / direction
+    {
+        if (_sortColumn == column)
+        {
+            _sortAscending = !_sortAscending;  // flip direction
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortAscending = true;             // new column starts asc
+        }
+    }
+
+    private string GetHeaderClass(string column)  // For showing little arrow on active column
+    {
+        if (_sortColumn != column)
+            return "sortable";
+
+        return _sortAscending ? "sortable sorted-asc" : "sortable sorted-desc";
+    }
+
+    private string GetRowClass(UserStatus status)  // Dim disabled/inactive users
+    {
+        return status.Code switch
+        {
+            "INACTIVE" => "user-row inactive",
+            _ => "user-row"
+        };
+    }
+
+    private string GetUserRole(adproject.Models.AdUser u)  // Human-readable role label
+    {
+        if (u == null)
+            return "Standard user";
+
+        var name = u.SamAccountName ?? string.Empty;
+        var display = u.DisplayName ?? string.Empty;
+
+        // Administrator account
+        if (string.Equals(name, "Administrator", StringComparison.OrdinalIgnoreCase))
+            return "Administrator";
+
+        // Guest account
+        if (string.Equals(name, "Guest", StringComparison.OrdinalIgnoreCase))
+            return "Guest account";
+
+        // Service accounts
+        if (name.StartsWith("svc", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("service", StringComparison.OrdinalIgnoreCase))
+            return "Service account";
+
+        // Students / pupils
+        if (display.Contains("Elev", StringComparison.OrdinalIgnoreCase) ||
+            display.Contains("Student", StringComparison.OrdinalIgnoreCase))
+            return "Student";
+
+        // Default
+        return "user";
+    }
+
+    private UserStatus GetUserStatus(adproject.Models.AdUser u)  // Status: Active / No email
+    {
+        if (u == null)
+            return new UserStatus("UNKNOWN", "Unknown status");
+
+        var hasEmail = !string.IsNullOrWhiteSpace(u.Email);
+
+        // Guest – отдельный тип
+        if (string.Equals(u.SamAccountName, "Guest", StringComparison.OrdinalIgnoreCase))
+            return new UserStatus("INACTIVE", "Guest account");
+
+        // Нет почты – считаем не до конца настроенным
+        if (!hasEmail)
+            return new UserStatus("INACTIVE", "No email set");
+
+        // Всё ок
+        return new UserStatus("ACTIVE", "Active account");
+    }
+}

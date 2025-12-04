@@ -1,0 +1,42 @@
+﻿@page "/Error"   
+@using System.Diagnostics
+
+<PageTitle>Error</PageTitle>   
+
+<h1 class="text-danger">Error.</h1>   
+<h2 class="text-danger">An error occurred while processing your request.</h2>   
+
+@if (ShowRequestId)   // Show request ID information only if available
+{
+    <p>
+        <strong>Request ID:</strong> <code>@RequestId</code>   
+    </p>
+}
+
+<h3>Development Mode</h3>  
+
+<p>
+    Switching to <strong>Development</strong> environment will display more detailed debug information.
+</p>
+<p>
+    <strong>The Development environment should NOT be enabled in production.</strong>
+    It could expose sensitive system information to users.
+</p>
+<p>
+    For local debugging, set the <strong>ASPNETCORE_ENVIRONMENT</strong> = <strong>Development</strong>
+    and restart the application.
+</p>
+
+@code {
+    [CascadingParameter]     // Receives HttpContext automatically from Blazor
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }     // ID of the request that caused the error
+
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+    // Only show Request ID if it's not null or empty
+
+    protected override void OnInitialized() =>
+        // Request ID from current activity OR from HttpContext
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

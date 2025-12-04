@@ -1,0 +1,40 @@
+﻿@inherits LayoutComponentBase   // This component acts as a layout for all pages
+<link href="css/layout.css" rel="stylesheet" />
+<PageTitle>AD Project</PageTitle>  
+
+<div class="page">
+    <!-- Main page container -->
+    <div class="sidebar">
+        <!-- Left sidebar with navigation -->
+        <nav class="nav flex-column p-3">
+            <h4>Navigation</h4> <!-- Navigation title -->
+
+            <a href="/" class="nav-link">
+                Home <!-- Default start page -->
+            </a>
+
+            <a href="/users" class="nav-link">
+                AD Users <!-- Links to /users page -->
+            </a>
+
+            <a href="/groups" class="nav-link">
+                AD Groups <!-- Links to /groups page -->
+            </a>
+
+            <a href="/punch" class="nav-link">
+                Check in/out <!-- Links to /punch page -->
+            </a>
+        </nav>
+    </div>
+
+    <main>
+        <!-- Main content area: here child pages are rendered -->
+        <article class="content px-4 py-3">
+            @Body   
+        </article>
+    </main>
+</div>
+
+@code {
+    // i might add shared logic for the layout here if needed later
+}

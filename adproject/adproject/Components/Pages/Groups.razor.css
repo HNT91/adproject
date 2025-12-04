@@ -1,0 +1,87 @@
+﻿/* ====== AD Groups styles (только для /groups) ====== */
+
+/* Тулбар с поиском + summary */
+.group-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.group-search {
+    min-width: 240px;
+    max-width: 320px;
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #34343a;
+    background: #121216;
+    color: #e4e4eb;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.16s ease, box-shadow 0.18s ease, background 0.16s ease;
+}
+
+    .group-search::placeholder {
+        color: #6f6f76;
+    }
+
+    .group-search:focus {
+        border-color: #5b5b63;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+        background: #15151b;
+    }
+
+.group-summary {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #9c9ca3;
+}
+
+    .group-summary strong {
+        color: #e4e4ea;
+    }
+
+/* Карточка группы */
+.group-card {
+    border-radius: 10px;
+    border: 1px solid #25252a;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    background: rgba(15, 15, 18, 0.96);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+    /* Название группы внутри карточки */
+    .group-card b {
+        font-weight: 500;
+        color: #f0f0f3;
+    }
+
+/* Текст "no members" */
+.group-empty {
+    margin: 4px 0 0;
+    color: #a3a3aa;
+    font-size: 0.9rem;
+}
+
+/* Список участников */
+.group-members {
+    list-style: none;
+    padding-left: 0;
+    margin: 6px 0 0;
+}
+
+/* Один участник */
+.group-member {
+    font-size: 0.9rem;
+    color: #d0d0d7;
+    padding: 2px 0;
+    border-bottom: 1px dashed #2a2a30;
+}
+
+    .group-member:last-child {
+        border-bottom: none;
+    }

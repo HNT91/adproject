@@ -1,0 +1,313 @@
+﻿/* === Root layout for punch page === */
+.punch-root {
+    max-width: 720px;
+    margin: 60px auto 0;
+}
+
+/* Header */
+.punch-header {
+    margin-bottom: 12px;
+}
+
+    .punch-header h3 {
+        margin: 0 0 4px;
+        font-size: 1.3rem;
+    }
+
+.punch-subtitle {
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+}
+
+/* === Input + buttons row === */
+.punch-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+/* Обёртка для инпута + подсказок */
+.punch-input-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+}
+
+/* Инпут */
+.punch-controls input {
+    flex: 1;
+    min-width: 220px;
+    background: #111115;
+    border: 1px solid #2c2c32;
+    color: #f5f5f7;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.15s ease, background 0.15s ease;
+}
+
+    .punch-controls input:focus {
+        border-color: #5a5a63;
+        background: #15151a;
+    }
+
+/* Кнопки Check in/out */
+.punch-controls button {
+    background: #1c1c20;
+    border: 1px solid #3a3a40;
+    color: #eaeaf0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+    .punch-controls button:hover {
+        background: #24242a;
+        border-color: #4a4a52;
+        transform: translateY(-1px);
+    }
+
+/* === Выпадающий список подсказок === */
+.punch-suggestions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 4px;
+    background: #111116;
+    border-radius: 8px;
+    border: 1px solid #2c2c33;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+    z-index: 20;
+    padding: 4px;
+}
+
+.punch-suggestion {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: none;
+    background: transparent;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s ease, transform 0.08s ease;
+}
+
+    .punch-suggestion:hover {
+        background: #191921;
+        transform: translateY(-1px);
+    }
+
+.suggest-main {
+    font-size: 0.9rem;
+    color: #f5f5f9;
+}
+
+.suggest-sub {
+    font-size: 0.78rem;
+    color: #a6a6b0;
+}
+
+/* === Карточка выбранного юзера === */
+.punch-usercard {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #26262e;
+    background: rgba(14, 14, 20, 0.95);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+}
+
+.punch-user-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.punch-user-name {
+    font-weight: 500;
+    color: #f5f5fa;
+}
+
+.punch-user-login {
+    font-size: 0.78rem;
+    color: #9c9ca6;
+}
+
+.punch-user-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    color: #c4c4cf;
+    font-size: 0.8rem;
+}
+
+.punch-user-email {
+    opacity: 0.9;
+}
+
+.punch-user-role-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #2c2c33;
+    background: #17171c;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.72rem;
+}
+
+/* === Статусные плашки (как на Users) === */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+}
+
+.status-active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f5f5f9;
+}
+
+    .status-active .status-dot {
+        background: #f5f5f9;
+    }
+
+.status-inactive {
+    background: rgba(120, 120, 130, 0.22);
+    color: #c3c3cc;
+}
+
+    .status-inactive .status-dot {
+        background: #808086;
+    }
+
+.status-unknown {
+    background: rgba(140, 140, 150, 0.18);
+    color: #d0d0da;
+}
+
+    .status-unknown .status-dot {
+        background: #b0b0ba;
+    }
+
+/* === Статистика и пустое состояние === */
+.punch-meta {
+    margin-bottom: 6px;
+}
+
+.punch-empty {
+    margin-top: 6px;
+}
+
+/* Чип с последним действием */
+.punch-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    background: rgba(17, 17, 22, 0.9);
+    border: 1px solid #2a2a32;
+    font-size: 0.8rem;
+}
+
+.chip-label {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    color: #9b9ba3;
+}
+
+.chip-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chip-text {
+    color: #ddddf2;
+    font-size: 0.78rem;
+}
+
+/* Бейджи IN / OUT */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border: 1px solid transparent;
+}
+
+.badge-in {
+    background: rgba(46, 160, 67, 0.18);
+    border-color: rgba(46, 160, 67, 0.65);
+    color: #84f3a2;
+}
+
+.badge-out {
+    background: rgba(191, 63, 63, 0.18);
+    border-color: rgba(191, 63, 63, 0.7);
+    color: #ffb1b1;
+}
+
+/* Таблица записей */
+.punch-table {
+    background: #121215;
+    border-radius: 10px;
+    border: 1px solid #25252a;
+    overflow: hidden;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+    margin-top: 12px;
+    font-size: 0.85rem;
+}
+
+    .punch-table th {
+        background: #19191d;
+        border-bottom: 1px solid #27272f;
+    }
+
+    .punch-table td {
+        border-bottom: 1px solid #23232a;
+        color: #d5d5dd;
+    }
+
+    .punch-table tbody tr:nth-child(even) td {
+        background: #15151a;
+    }
+
+    .punch-table tbody tr:hover td {
+        background: #1e1e24;
+    }

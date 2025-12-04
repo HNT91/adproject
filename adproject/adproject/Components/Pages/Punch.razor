@@ -1,0 +1,262 @@
+﻿@page "/punch"
+@using adproject.Models
+@using System.Linq
+@inject adproject.Services.AdUserService UserService
+@rendermode InteractiveServer
+
+<div class="punch-root">
+    <div class="punch-header">
+        <h3>Check in / out </h3>
+        <p class="punch-subtitle">
+            Enter a username or ID and use the buttons to register local check-ins and check-outs.
+        </p>
+    </div>
+
+    <div class="punch-controls">
+        <div class="punch-input-wrapper">
+            <input @bind="_userName"
+                   @bind:event="oninput"
+                   placeholder="Username or ID (search in AD users)" />
+
+            @{
+                var suggestions = GetUserSuggestions().ToList();
+            }
+
+            @if (suggestions.Count > 0)
+            {
+                <div class="punch-suggestions">
+                    @foreach (var u in suggestions)
+                    {
+                        <button type="button"
+                                class="punch-suggestion"
+                                @onclick="@(() => SelectUser(u))">
+                            <span class="suggest-main">@u.SamAccountName</span>
+                            <span class="suggest-sub">
+                                @u.DisplayName
+                                @if (!string.IsNullOrWhiteSpace(u.Email))
+                                {
+                                    <text> · @u.Email</text>
+                                }
+                            </span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <button @onclick="OnPunchIn">Check in</button>
+        <button @onclick="OnPunchOut">Check out</button>
+    </div>
+
+    @if (_selectedUser != null)
+    {
+        var role = GetUserRole(_selectedUser);
+        var status = GetUserStatus(_selectedUser);
+
+        <div class="punch-usercard">
+            <div class="punch-user-main">
+                <span class="punch-user-name">@_selectedUser.DisplayName</span>
+                <span class="punch-user-login">@_selectedUser.SamAccountName</span>
+            </div>
+
+            <div class="punch-user-meta">
+                <span class="punch-user-email">
+                    @(
+                                    string.IsNullOrWhiteSpace(_selectedUser.Email)
+                                    ? "No email set"
+                                    : _selectedUser.Email
+                                    )
+            </span>
+
+                <span class="punch-user-role-chip">@role</span>
+
+                <span>
+                    <span class="status-pill status-@status.Code.ToLower()">
+                        <span class="status-dot"></span>
+                        @status.Label
+                    </span>
+                </span>
+            </div>
+        </div>
+        }
+
+    <div class="punch-meta">
+        <p><b>Total records:</b> @_records.Count</p>
+    </div>
+
+    @if (_records.Count == 0)
+    {
+        <p class="punch-empty">No records yet.</p>
+    }
+    else
+    {
+        var last = _records.OrderByDescending(r => r.Time).First();
+
+        <div class="punch-chip">
+            <span class="chip-label">Last action</span>
+            <span class="chip-value">
+                <span class="badge @(last.IsCheckIn ? "badge-in" : "badge-out")">
+                    @(last.IsCheckIn ? "IN" : "OUT")
+                </span>
+                <span class="chip-text">
+                    @last.UserName · @last.Time.ToString("HH:mm:ss")
+                </span>
+            </span>
+        </div>
+
+        <table class="punch-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in _records.OrderByDescending(r => r.Time))
+                {
+                    <tr>
+                        <td>@r.Time.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@r.UserName</td>
+                        <td>
+                            <span class="badge @(r.IsCheckIn ? "badge-in" : "badge-out")">
+                                @(r.IsCheckIn ? "IN" : "OUT")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    private string _userName = string.Empty;
+    private List<PunchRecord> _records = new();
+
+    // все юзеры из AD для поиска
+    private List<adproject.Models.AdUser> _allAdUsers = new();
+
+    // выбранный юзер для карточки
+    private adproject.Models.AdUser? _selectedUser;
+
+    // статус для карточки
+    private record UserStatus(string Code, string Label);
+
+    protected override void OnInitialized()
+    {
+        // грузим пользователей из AD один раз
+        _allAdUsers = UserService.GetAllUsers() ?? new List<adproject.Models.AdUser>();
+    }
+
+    // подсказки при вводе
+    private IEnumerable<adproject.Models.AdUser> GetUserSuggestions()
+    {
+        if (string.IsNullOrWhiteSpace(_userName))
+            return Enumerable.Empty<adproject.Models.AdUser>();
+
+        var term = _userName.Trim().ToLowerInvariant();
+
+        return _allAdUsers
+            .Where(u =>
+                (!string.IsNullOrEmpty(u.SamAccountName) &&
+                    u.SamAccountName.ToLowerInvariant().Contains(term)) ||
+                (!string.IsNullOrEmpty(u.DisplayName) &&
+                    u.DisplayName.ToLowerInvariant().Contains(term)) ||
+                (!string.IsNullOrEmpty(u.Email) &&
+                    u.Email.ToLowerInvariant().Contains(term)))
+            .OrderBy(u => u.SamAccountName)
+            .Take(5);
+    }
+
+    private void SelectUser(adproject.Models.AdUser user)
+    {
+        _selectedUser = user;
+        _userName = user.SamAccountName ?? user.DisplayName ?? string.Empty;
+    }
+
+    private adproject.Models.AdUser? FindUserByName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return null;
+
+        var term = name.Trim();
+
+        return _allAdUsers.FirstOrDefault(u =>
+            string.Equals(u.SamAccountName, term, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(u.DisplayName, term, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(u.Email, term, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void OnPunchIn()
+    {
+        if (string.IsNullOrWhiteSpace(_userName))
+            return;
+
+        _selectedUser ??= FindUserByName(_userName);
+
+        _records.Add(new PunchRecord
+        {
+            UserName = _userName.Trim(),
+            Time = DateTime.Now,
+            IsCheckIn = true
+        });
+    }
+
+    private void OnPunchOut()
+    {
+        if (string.IsNullOrWhiteSpace(_userName))
+            return;
+
+        _selectedUser ??= FindUserByName(_userName);
+
+        _records.Add(new PunchRecord
+        {
+            UserName = _userName.Trim(),
+            Time = DateTime.Now,
+            IsCheckIn = false
+        });
+    }
+
+    // логика роли — как на Users
+    private string GetUserRole(adproject.Models.AdUser u)
+    {
+        if (u == null)
+            return "Standard user";
+
+        var name = u.SamAccountName ?? string.Empty;
+        var display = u.DisplayName ?? string.Empty;
+
+        if (string.Equals(name, "Administrator", StringComparison.OrdinalIgnoreCase))
+            return "Administrator";
+
+        if (string.Equals(name, "Guest", StringComparison.OrdinalIgnoreCase))
+            return "Guest account";
+
+        if (name.StartsWith("svc", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("service", StringComparison.OrdinalIgnoreCase))
+            return "Service account";
+
+        if (display.Contains("Elev", StringComparison.OrdinalIgnoreCase) ||
+            display.Contains("Student", StringComparison.OrdinalIgnoreCase))
+            return "Student";
+
+        return "user";
+    }
+
+    private UserStatus GetUserStatus(adproject.Models.AdUser u)
+    {
+        if (u == null)
+            return new UserStatus("UNKNOWN", "Unknown status");
+
+        var hasEmail = !string.IsNullOrWhiteSpace(u.Email);
+
+        if (string.Equals(u.SamAccountName, "Guest", StringComparison.OrdinalIgnoreCase))
+            return new UserStatus("INACTIVE", "Guest account");
+
+        if (!hasEmail)
+            return new UserStatus("INACTIVE", "No email set");
+
+        return new UserStatus("ACTIVE", "Active account");
+    }
+}

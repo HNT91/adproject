@@ -1,0 +1,109 @@
+﻿@page "/groups"
+@using System.Linq
+@rendermode InteractiveServer
+@inject adproject.Services.AdGroupService GroupService
+
+<h3>AD Groups</h3>
+
+@if (_groups == null)   // If data has not been loaded yet
+{
+    <p>Loading…</p>
+}
+else if (_groups.Count == 0)   // If data is loaded but no groups returned
+{
+    <p>No groups found.</p>
+}
+else   // Otherwise: display groups
+{
+    var view = GetViewGroups().ToList();
+
+    <div class="group-toolbar">
+        <input class="group-search"
+               placeholder="Search by group name or member..."
+               @bind="_searchTerm"
+               @bind:event="oninput" />
+
+        <p class="group-summary">
+            Showing <strong>@view.Count</strong> of <strong>@_groups.Count</strong> groups.
+        </p>
+    </div>
+
+    @foreach (var g in view)   // Loop through all AD groups
+    {
+        <div class="group-card">
+            <b>@g.Name</b>
+
+            @if (g.Members == null || g.Members.Count == 0)
+            {
+                <p class="group-empty">No members</p>
+            }
+            else
+            {
+                <ul class="group-members">
+                    @foreach (var dn in g.Members)
+                    {
+                        <li class="group-member">@FormatMember(dn)</li>
+                        // Show only CN / SID instead of full DN
+                    }
+                </ul>
+            }
+        </div>
+    }
+}
+
+@code {
+    List<adproject.Models.AdGroup>? _groups;   // Local list for storing groups
+
+    private string _searchTerm = string.Empty; // текст поиска
+
+    protected override void OnInitialized()
+    {
+        _groups = GroupService.GetAllGroups();   // Retrieve groups from AD
+    }
+
+    private IEnumerable<adproject.Models.AdGroup> GetViewGroups()
+    {
+        if (_groups == null)
+            return Enumerable.Empty<adproject.Models.AdGroup>();
+
+        IEnumerable<adproject.Models.AdGroup> query = _groups;
+
+        // --- фильтр по имени группы и участникам ---
+        if (!string.IsNullOrWhiteSpace(_searchTerm))
+        {
+            var term = _searchTerm.Trim().ToLowerInvariant();
+
+            query = query.Where(g =>
+                (g.Name ?? string.Empty).ToLowerInvariant().Contains(term) ||
+                (g.Members != null && g.Members.Any(m =>
+                    FormatMember(m).ToLowerInvariant().Contains(term))));
+        }
+
+        // сортировка по имени
+        return query.OrderBy(g => g.Name);
+    }
+
+    private string FormatMember(string memberDn)
+    {
+        if (string.IsNullOrWhiteSpace(memberDn))
+            return string.Empty;
+
+        // Если это SID (S-1-5-11 и т.п.) — просто показываем как есть
+        if (memberDn.StartsWith("S-1-", StringComparison.OrdinalIgnoreCase))
+            return memberDn;
+
+        // Пробуем вытащить CN из DN: "CN=User,OU=...,DC=..." -> "User"
+        var parts = memberDn.Split(',');
+        foreach (var part in parts)
+        {
+            var trimmed = part.Trim();
+            if (trimmed.StartsWith("CN=", StringComparison.OrdinalIgnoreCase))
+            {
+                return trimmed.Substring(3); // убираем "CN="
+            }
+        }
+
+        // Если DN какой-то странный — показываем как есть
+        return memberDn;
+    }
+}

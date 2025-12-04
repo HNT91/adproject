@@ -1,0 +1,139 @@
+﻿/* Global reset-ish */
+html, body {
+    margin: 0;
+    padding: 0;
+    
+    background: #0f0f10; /* Dark grayscale background */
+    color: #e4e4e4; /* Soft light text */
+}
+
+/* Works both if you use .layout-container or .page as root in MainLayout */
+.layout-container,
+.page {
+    display: flex;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1b1b1d 0, #0f0f10 60%);
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    border-right: 1px solid #2a2a2d;
+    padding: 18px 16px;
+    box-sizing: border-box;
+    background: rgba(10, 10, 11, 0.9);
+    backdrop-filter: blur(10px);
+}
+
+    /* Sidebar title */
+    .sidebar h4 {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #8d8d92;
+        margin: 0 0 14px;
+    }
+
+/* Navigation links */
+.nav-link {
+    display: block;
+    padding: 6px 4px;
+    margin-bottom: 4px;
+    color: #b9b9bf;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+    .nav-link:hover {
+        background: #1f1f23;
+        color: #f5f5f7;
+        transform: translateX(2px);
+    }
+
+/* Main content area */
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.content,
+article {
+    width: 100%;
+    max-width: 1040px;
+    padding: 24px 32px;
+    box-sizing: border-box;
+}
+
+/* Generic headings */
+h1, h2, h3 {
+    font-weight: 500;
+    color: #f5f5f7;
+}
+
+p {
+    color: #b8b8bd;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* Default table base (page-specific CSS can refine) */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.9rem;
+}
+
+th, td {
+    padding: 8px 10px;
+    text-align: left;
+}
+
+th {
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: #a5a5aa;
+}
+.nav-menu {
+    width: 220px;
+    background: #0f0f11;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    padding: 25px 20px;
+}
+
+.nav-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #7b7b7b;
+    margin-bottom: 18px;
+}
+
+.nav-link {
+    display: block;
+    padding: 9px 4px;
+    margin-bottom: 3px;
+    font-size: 16px;
+    color: #dbdbdb;
+    border-radius: 6px;
+    transition: 150ms;
+}
+
+    .nav-link:hover {
+        background: rgba(255,255,255,0.04);
+        color: white;
+        transform: translateX(3px);
+    }
+.main-content {
+    background: radial-gradient(circle at 15% 20%, #121214, #0d0d0f 60%);
+}
+.divider {
+    border-right: 1px solid rgba(255,255,255,0.04);
+}
+table, input, button {
+    border-radius: 6px !important;
+}

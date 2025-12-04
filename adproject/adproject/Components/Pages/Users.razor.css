@@ -1,0 +1,169 @@
+﻿/* ============================
+   TABLE STYLING
+   ============================ */
+
+/* Card-like wrapper if you use a table directly on the page */
+table.user-table {
+    background: rgba(18, 18, 20, 0.9);
+    border-radius: 10px;
+    border: 1px solid #25252a;
+    overflow: hidden;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+}
+
+    /* Header row */
+    table.user-table th {
+        background: #18181c;
+        border-bottom: 1px solid #25252a;
+    }
+
+    /* Body rows */
+    table.user-table td {
+        border-bottom: 1px solid #25252a;
+        color: #d4d4da;
+    }
+
+    /* Subtle zebra stripes */
+    table.user-table tbody tr:nth-child(even) td {
+        background: #151519;
+    }
+
+    table.user-table tbody tr:hover td {
+        background: #1f1f25;
+    }
+
+/* ============================
+   Toolbar + search
+   ============================ */
+
+.user-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
+.user-search {
+    min-width: 260px;
+    max-width: 360px;
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #34343a;
+    background: #121216;
+    color: #e4e4eb;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.16s ease, box-shadow 0.18s ease, background 0.16s ease;
+}
+
+    .user-search::placeholder {
+        color: #6f6f76;
+    }
+
+    .user-search:focus {
+        border-color: #5b5b63;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+        background: #15151b;
+    }
+
+/* ============================
+   Sortable headers
+   ============================ */
+
+.sortable {
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+}
+
+    .sortable::after {
+        content: "";
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        margin-top: -3px;
+        border-right: 1px solid #5f5f66;
+        border-bottom: 1px solid #5f5f66;
+        transform: rotate(45deg);
+        opacity: 0;
+        transition: opacity 0.15s ease, transform 0.18s ease;
+    }
+
+    .sortable.sorted-asc::after {
+        opacity: 1;
+        transform: rotate(-135deg);
+    }
+
+    .sortable.sorted-desc::after {
+        opacity: 1;
+        transform: rotate(45deg);
+    }
+
+/* ============================
+   Status + role
+   ============================ */
+
+.role-cell {
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    color: #f0f0f5;
+}
+
+/* pill with a small dot */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+}
+
+/* Active / inactive variants — всё монохром */
+.status-active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f5f5f9;
+}
+
+    .status-active .status-dot {
+        background: #f5f5f9;
+    }
+
+.status-inactive {
+    background: rgba(120, 120, 130, 0.22);
+    color: #c3c3cc;
+}
+
+    .status-inactive .status-dot {
+        background: #808086;
+    }
+
+/* Row dimming for inactive */
+.user-row.inactive td {
+    opacity: 0.6;
+}
+
+/* ============================
+   Summary text
+   ============================ */
+
+.user-summary {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #9c9ca3;
+}
+
+    .user-summary strong {
+        color: #e4e4ea;
+    }
